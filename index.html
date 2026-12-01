@@ -39,22 +39,63 @@
     #carga { position: fixed; inset: 0; display: grid; place-items: center; background: #74ACDF; transition: opacity .25s; z-index: 2; }
     #carga.listo { opacity: 0; pointer-events: none; }
     .centro { text-align: center; padding: 24px; }
-    .centro img { width: 112px; height: 112px; }
-    .centro p { margin: 18px 0 0; }
+    /* La bandera lleva un borde blanco para que las franjas celestes no se pierdan en el fondo. */
+    .bandera { display: block; width: 150px; height: 96px; margin: 0 auto; border-radius: 8px;
+      box-shadow: 0 0 0 4px #fff, 0 10px 26px rgba(19, 36, 58, .2); }
+    .centro p { margin: 12px 0 0; }
     .centro button { margin-top: 16px; border: 1px solid #13243A; background: none; color: #13243A; border-radius: 999px; padding: 9px 18px; font: inherit; font-weight: 500; cursor: pointer; }
     .centro button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-    .barra { width: 120px; height: 3px; margin: 22px auto 0; background: rgba(19, 36, 58, .18); border-radius: 2px; overflow: hidden; position: relative; }
-    .barra i { position: absolute; top: 0; height: 100%; width: 40%; background: #13243A; animation: va 1s infinite ease-in-out; }
-    @keyframes va { from { left: -40%; } to { left: 100%; } }
-    @media (prefers-reduced-motion: reduce) { .barra i { animation: none; left: 30%; } #carga { transition: none; } }
+
+    /* El león camina en el lugar y el piso corre a su paso. */
+    .paseo { position: relative; width: 150px; height: 46px; margin: 30px auto 0; }
+    .piso { position: absolute; left: 0; right: 0; bottom: 3px; height: 2px;
+      background: repeating-linear-gradient(90deg, rgba(19, 36, 58, .4) 0 7px, transparent 7px 14px);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+      animation: piso .75s linear infinite; }
+    .leon { position: absolute; left: 45px; bottom: 1.25px; display: block; width: 60px; height: 41px; overflow: visible; }
+    .leon .pata { transform-box: fill-box; transform-origin: 50% 12%; animation: paso .46s ease-in-out infinite alternate; }
+    .leon .p1, .leon .p4 { animation-delay: -.46s; }
+    .leon .cuerpo { animation: sube .23s ease-in-out infinite alternate; }
+    .leon .cola { transform-box: view-box; transform-origin: 15.5px 21.5px; animation: cola .9s ease-in-out infinite alternate; }
+    .leon .ojo { transform-box: fill-box; transform-origin: center; animation: parpadeo 3.4s infinite; }
+    @keyframes piso { from { background-position: 0 0; } to { background-position: -14px 0; } }
+    @keyframes paso { from { transform: rotate(22deg); } to { transform: rotate(-22deg); } }
+    @keyframes sube { from { transform: translateY(0); } to { transform: translateY(-.9px); } }
+    @keyframes cola { from { transform: rotate(-10deg); } to { transform: rotate(12deg); } }
+    @keyframes parpadeo { 0%, 90%, 100% { transform: scaleY(1); } 93% { transform: scaleY(.15); } }
+    @media (prefers-reduced-motion: reduce) {
+      .piso, .leon .pata, .leon .cuerpo, .leon .cola, .leon .ojo { animation: none; }
+      #carga { transition: none; }
+    }
   </style>
 </head>
 <body>
   <div id="tope"></div>
   <div id="carga" role="status">
     <div class="centro">
-      <img src="escudo.png" alt="">
-      <div class="barra"><i></i></div>
+      <img class="bandera" src="bandera.svg" alt="">
+      <div class="paseo">
+        <div class="piso"></div>
+        <svg class="leon" viewBox="0 0 64 44" aria-hidden="true">
+          <g class="pata p1" fill="#D99A2B"><rect x="16" y="26" width="5" height="14" rx="2.5"/></g>
+          <g class="pata p2" fill="#D99A2B"><rect x="36" y="26" width="5" height="14" rx="2.5"/></g>
+          <g class="cuerpo">
+            <path class="cola" d="M15.5 21.5 C10 21 7 16.5 6 10.5" fill="none" stroke="#F2B53A" stroke-width="2.4" stroke-linecap="round"/>
+            <circle class="cola" cx="5.8" cy="9" r="2.7" fill="#B5541C"/>
+            <rect x="13" y="17" width="33" height="14" rx="7" fill="#F2B53A"/>
+            <g fill="#B5541C"><circle cx="45" cy="16.5" r="9.2"/><circle cx="53.60" cy="16.50" r="3.6"/><circle cx="52.45" cy="20.80" r="3.6"/><circle cx="49.30" cy="23.95" r="3.6"/><circle cx="45.00" cy="25.10" r="3.6"/><circle cx="40.70" cy="23.95" r="3.6"/><circle cx="37.55" cy="20.80" r="3.6"/><circle cx="36.40" cy="16.50" r="3.6"/><circle cx="37.55" cy="12.20" r="3.6"/><circle cx="40.70" cy="9.05" r="3.6"/><circle cx="45.00" cy="7.90" r="3.6"/><circle cx="49.30" cy="9.05" r="3.6"/><circle cx="52.45" cy="12.20" r="3.6"/></g>
+            <circle cx="45.2" cy="10.6" r="2.4" fill="#F7C453"/><circle cx="45.2" cy="10.6" r="1.1" fill="#E39A2D"/>
+            <circle cx="48.4" cy="17.4" r="6.9" fill="#F7C453"/>
+            <ellipse cx="52.9" cy="20" rx="3.7" ry="2.9" fill="#FCE6B0"/>
+            <ellipse cx="55.7" cy="18.5" rx="1.35" ry="1.05" fill="#13243A"/>
+            <path d="M53 21.7 q1.3 1.1 2.7 .2" fill="none" stroke="#13243A" stroke-width=".6" stroke-linecap="round"/>
+            <circle class="ojo" cx="50.9" cy="15.6" r="1.05" fill="#13243A"/>
+          </g>
+          <g class="pata p3" fill="#F2B53A"><rect x="21" y="26" width="5" height="14" rx="2.5"/></g>
+          <g class="pata p4" fill="#F2B53A"><rect x="41" y="26" width="5" height="14" rx="2.5"/></g>
+        </svg>
+      </div>
       <p id="msj">Cargando el simulador…</p>
       <button type="button" id="reintentar" hidden>Probar de nuevo</button>
     </div>
